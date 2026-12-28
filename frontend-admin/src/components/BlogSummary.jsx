@@ -7,7 +7,7 @@ export default function BlogSummary({ entry, onDelete }) {
     <div className="blog-main">
       <div className="blog-post">
         <h2 className="blog-post-title">
-          {entry.title}{' '}
+          <Link to={`/post/${entry.id}`}>{entry.title}</Link>{' '}
           <Link
             className="btn btn-sm btn-outline-secondary blog-edit-btn"
             to={`/newEntry/edit/${entry.id}`}
@@ -15,14 +15,16 @@ export default function BlogSummary({ entry, onDelete }) {
           >
             Edit
           </Link>{' '}
-          <button
-            type="button"
-            className="btn btn-sm btn-outline-danger blog-delete-btn"
-            onClick={() => onDelete(entry.id)}
-            title="Delete this blog"
-          >
-            Delete
-          </button>
+          {onDelete && (
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-danger blog-delete-btn"
+              onClick={() => onDelete(entry.id)}
+              title="Delete this blog"
+            >
+              Delete
+            </button>
+          )}
         </h2>
         {(entry.series || hasTags) && (
           <p className="blog-post-meta">
