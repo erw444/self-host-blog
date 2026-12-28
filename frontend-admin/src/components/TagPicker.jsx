@@ -37,14 +37,14 @@ export default function TagPicker({ allTags, selected, onChange }) {
   };
 
   return (
-    <div className="form-group">
+    <div className="mb-3">
       <label htmlFor="tags">
         Tags: <small className="form-text text-muted">(pick existing tags or add a new one)</small>
       </label>
       {selected.length > 0 && (
         <div className="tag-selected">
           {selected.map((tag) => (
-            <span className="badge badge-secondary tag-badge" key={tag}>
+            <span className="badge text-bg-secondary tag-badge" key={tag}>
               {tag} <a href="#" onClick={handleClick(() => remove(tag))} title="Remove tag">&times;</a>
             </span>
           ))}
@@ -53,11 +53,11 @@ export default function TagPicker({ allTags, selected, onChange }) {
       <div className="dropdown" ref={dropdownRef}>
         <button
           type="button"
-          className="btn btn-default btn-block dropdown-toggle"
+          className="btn btn-light w-100 dropdown-toggle"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          Choose from existing tags <span className="caret"></span>
+          Choose from existing tags
         </button>
         <ul className={`dropdown-menu tag-dropdown-menu${open ? ' show' : ''}`}>
           {!allTags.length && <li className="tag-dropdown-empty">No tags yet — add one below</li>}
@@ -89,9 +89,7 @@ export default function TagPicker({ allTags, selected, onChange }) {
             }
           }}
         />
-        <span className="input-group-btn">
-          <button className="btn btn-outline-secondary" type="button" onClick={addNewTag}>Add</button>
-        </span>
+        <button className="btn btn-outline-secondary" type="button" onClick={addNewTag}>Add</button>
       </div>
     </div>
   );

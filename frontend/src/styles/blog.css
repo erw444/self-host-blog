@@ -111,6 +111,15 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /*
+ * Quill 2 stores bullet lists as <ol><li data-list="bullet">…</li></ol>.
+ * Outside the editor those items would inherit the <ol>'s decimal
+ * numbering, so give them their own bullet.
+ */
+ol li[data-list="bullet"] {
+  list-style-type: disc;
+}
+
+/*
  * Footer
  */
 .blog-footer {

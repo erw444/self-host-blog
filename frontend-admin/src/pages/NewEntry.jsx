@@ -86,8 +86,8 @@ export default function NewEntry({ editId }) {
       <div id="form-container" className="container">
         <form onSubmit={submit}>
           <div className="row">
-            <div className="col-xs-8">
-              <div className="form-group">
+            <div className="col-8">
+              <div className="mb-3">
                 <label htmlFor="title">Title:</label>
                 <input
                   className="form-control"
@@ -101,8 +101,8 @@ export default function NewEntry({ editId }) {
             </div>
           </div>
           <div className="row">
-            <div className="col-xs-8">
-              <div className="form-group">
+            <div className="col-8">
+              <div className="mb-3">
                 <label htmlFor="series">
                   Series: <small className="form-text text-muted">(pick an existing series or type a new one)</small>
                 </label>
@@ -122,12 +122,12 @@ export default function NewEntry({ editId }) {
               </div>
             </div>
           </div>
-          <div className="form-group">
+          <div className="mb-3">
             <label>Body:</label>
             <RichTextEditor ref={editorRef} onChange={(blogBody) => updateModel({ blogBody })} />
           </div>
           <div className="row">
-            <div className="col-xs-8">
+            <div className="col-8">
               <TagPicker
                 // Remounting closes the dropdown after a post.
                 key={postedCount}

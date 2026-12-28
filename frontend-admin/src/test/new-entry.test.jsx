@@ -14,9 +14,8 @@ vi.mock('../api.js', () => ({
   deleteBlog: vi.fn(),
 }));
 
-// Quill 1.x does not run under jsdom; stand in with a minimal fake that
-// records what the editor does to its DOM and fires text-change like the real
-// thing.
+// Quill does not run under jsdom; stand in with a minimal fake that records
+// what the editor does to its DOM and fires text-change like the real thing.
 vi.mock('quill', () => {
   class FakeQuill {
     constructor(container) {
@@ -37,7 +36,8 @@ vi.mock('quill', () => {
       this.handlers['text-change']?.();
     }
     get clipboard() {
-      return { convert: (html) => [{ insert: html }] };
+      // Quill 2's convert() takes a { html, text } object, not a string.
+      return { convert: ({ html }) => [{ insert: html }] };
     }
   }
   return { default: FakeQuill };

@@ -5,7 +5,7 @@ export default function Navbar() {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-light bg-light">
+    <nav className="navbar navbar-expand-lg bg-light" data-bs-theme="light">
       <Link className="navbar-brand" to="/welcome">Navbar</Link>
       <button
         className="navbar-toggler"
@@ -19,7 +19,7 @@ export default function Navbar() {
       </button>
 
       <div className={`collapse navbar-collapse${expanded ? ' show' : ''}`} id="navbarSupportedContent">
-        <ul className="navbar-nav mr-auto">
+        <ul className="navbar-nav me-auto">
           <li className="nav-item">
             <Link className="nav-link" to="/welcome">Welcome</Link>
           </li>
@@ -27,8 +27,8 @@ export default function Navbar() {
             <Link className="nav-link" to="/newEntry">New Entry</Link>
           </li>
         </ul>
-        <div className="col-xs-4">
-          <img className="img-rounded" src="img/Tentomon.gif" alt="Tentomon" />
+        <div className="col-4">
+          <img className="rounded" src="img/Tentomon.gif" alt="Tentomon" />
         </div>
       </div>
     </nav>

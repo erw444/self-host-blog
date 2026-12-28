@@ -35,6 +35,23 @@
   padding: 0;
   border: 0;
   background: transparent;
+  /* Bootstrap 5 defines the modal CSS variables on .modal, but this dialog
+     uses the modal-* piece classes without a .modal wrapper, so supply the
+     values those pieces reference (mirroring the .modal defaults). */
+  --bs-modal-color: var(--bs-body-color);
+  --bs-modal-bg: var(--bs-body-bg);
+  --bs-modal-border-color: var(--bs-border-color-translucent);
+  --bs-modal-border-width: var(--bs-border-width);
+  --bs-modal-border-radius: var(--bs-border-radius-lg);
+  --bs-modal-inner-border-radius: calc(var(--bs-border-radius-lg) - var(--bs-border-width));
+  --bs-modal-padding: 1rem;
+  --bs-modal-header-padding: 1rem 1rem;
+  --bs-modal-header-border-color: var(--bs-border-color);
+  --bs-modal-header-border-width: var(--bs-border-width);
+  --bs-modal-title-line-height: 1.5;
+  --bs-modal-footer-gap: 0.5rem;
+  --bs-modal-footer-border-color: var(--bs-border-color);
+  --bs-modal-footer-border-width: var(--bs-border-width);
 }
 .confirm-dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
 

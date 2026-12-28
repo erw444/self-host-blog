@@ -1,8 +1,9 @@
 import Quill from 'quill';
 import { useEffect, useRef } from 'react';
 
-// Stay on Quill 1.x: Quill 2 saves bullet lists as <ol data-list="bullet">,
-// which shows up numbered wherever posts are rendered without Quill.
+// Quill 2 saves bullet lists as <ol><li data-list="bullet">…</li></ol>. The
+// display styles in styles/blog.css turn those back into bullets wherever posts
+// are rendered without Quill.
 const TOOLBAR = [
   ['bold', 'italic'],
   ['link', 'blockquote', 'code-block', 'image'],
@@ -21,7 +22,9 @@ function isEmptyHtml(html) {
 export function setEditorBody(quill, body) {
   // New bodies are stored as HTML; older ones are plain text.
   if (/^\s*</.test(body)) {
-    quill.setContents(quill.clipboard.convert(body));
+    // Quill 2's convert() takes a { html, text } object; passing a bare string
+    // would silently produce an empty delta.
+    quill.setContents(quill.clipboard.convert({ html: body, text: '' }));
   } else {
     quill.setText(body);
   }
