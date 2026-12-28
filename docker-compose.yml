@@ -56,7 +56,7 @@ services:
       context: ./frontend-admin
       args:
         # Set MINIFY=1 (env or .env) for a production build with
-        # minified JS/HTML/CSS. Defaults to 0 for readable dev sources.
+        # minified JS/CSS. Defaults to 0 for a readable bundle.
         MINIFY: ${MINIFY:-0}
     # Localhost only, so the admin site is reachable solely through nginx,
     # which enforces the Authelia login.

@@ -1,5 +1,6 @@
-/frontend/static/node_modules
+/frontend/node_modules
+/frontend/dist
 
-/frontend-admin/static/node_modules
 /frontend-admin/node_modules
+/frontend-admin/dist
 /backend/backend

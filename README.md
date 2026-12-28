@@ -19,8 +19,20 @@ Podman users can substitute `podman compose`.
 |---------|--------|-----------|----------|
 | `website-db` | – | – | PostgreSQL 16 database holding the blog data. |
 | `backend` | [backend/](./backend) | – | Go REST API (`/hello`, `/health`, `/blog`) backed by `website-db`. It has no authentication, so it is not published on the host. |
-| `frontend` | [frontend/](./frontend) | 8080 (localhost) | Go static file server for the public blog site. Forwards only `GET /blog` to `backend`. |
-| `frontend-admin` | [frontend-admin/](./frontend-admin) | 8081 (localhost) | Go static file server for the blog admin UI. Talks to `backend`. |
+| `frontend` | [frontend/](./frontend) | 8080 (localhost) | Public blog site (React), served by a Go static file server that forwards only `GET /blog` to `backend`. |
+| `frontend-admin` | [frontend-admin/](./frontend-admin) | 8081 (localhost) | Blog admin UI (React), served by a Go static file server. Talks to `backend`. |
+
+## Developing the UIs
+
+Both UIs are React apps built with [Vite](https://vite.dev) (Node.js 22.22 or newer). The container images build them, so Node is only needed for development:
+
+```bash
+cd frontend-admin                         # or frontend
+npm install
+npm run dev                               # http://localhost:5173, reloads on save
+```
+
+The admin dev server sends `/blog` to the running `frontend-admin` container (port 8081), so **edits and deletes change the real data**. Set `BACKEND_URL` to use another backend.
 
 ## Exposing the site
 
