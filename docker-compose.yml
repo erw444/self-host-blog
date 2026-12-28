@@ -1,0 +1,70 @@
+# Global compose file that spins up every blog website container.
+#
+# Usage: docker compose up --build -d
+# Usage: MINIFY=1 docker compose up --build -d   (minified admin UI assets)
+
+networks:
+  website-net:
+    driver: bridge
+
+volumes:
+  website_db_data:
+    # Defaults to the volume created by the self-host repo, where the blog used
+    # to live, so that existing posts carry over.
+    name: ${BLOG_DB_VOLUME:-self-host_website_db_data}
+
+services:
+  website-db:
+    container_name: 'website-db'
+    image: docker.io/postgres:16-alpine
+    environment:
+      - POSTGRES_DB=blogdb
+      - POSTGRES_USER=website
+      - POSTGRES_PASSWORD=blogsAreCool#3
+    volumes:
+      - website_db_data:/var/lib/postgresql/data
+    networks:
+      - website-net
+
+  backend:
+    container_name: 'website-backend'
+    build: ./backend
+    # No published port: the backend has no authentication of its own, so only
+    # the frontends on website-net may reach it.
+    networks:
+      - website-net
+    depends_on:
+      - website-db
+    environment:
+      - DATABASE_URL=postgresql://website:blogsAreCool%233@website-db:5432/blogdb?sslmode=disable
+
+  frontend:
+    container_name: 'website-frontend'
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - backend
+    networks:
+      - website-net
+    environment:
+      - BACKEND_URL=http://backend:8000
+
+  frontend-admin:
+    container_name: 'website-frontend-admin'
+    build:
+      context: ./frontend-admin
+      args:
+        # Set MINIFY=1 (env or .env) for a production build with
+        # minified JS/HTML/CSS. Defaults to 0 for readable dev sources.
+        MINIFY: ${MINIFY:-0}
+    # Localhost only, so the admin site is reachable solely through nginx,
+    # which enforces the Authelia login.
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      - backend
+    networks:
+      - website-net
+    environment:
+      - BACKEND_URL=http://backend:8000
