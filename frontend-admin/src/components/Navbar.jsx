@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router';
+import useTheme from '../useTheme.js';
 
 export default function Navbar() {
   const [expanded, setExpanded] = useState(false);
+  const { theme, toggle } = useTheme();
 
   return (
     <nav className="navbar navbar-expand-sm site-nav sticky-top">
@@ -29,6 +31,17 @@ export default function Navbar() {
             </li>
             <li className="nav-item">
               <NavLink className="nav-link" to="/newEntry" end>New Entry</NavLink>
+            </li>
+            <li className="nav-item">
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-secondary theme-toggle"
+                onClick={toggle}
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                <span aria-hidden="true">{theme === 'dark' ? '☀️' : '🌙'}</span>
+              </button>
             </li>
           </ul>
         </div>

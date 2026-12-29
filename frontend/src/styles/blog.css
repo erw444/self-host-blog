@@ -14,6 +14,35 @@
   --bs-link-hover-color-rgb: 125, 26, 21;
 }
 
+/*
+ * Dark mode. useTheme.js puts data-bs-theme="dark" on <html>, which flips
+ * Bootstrap's own components; these overrides swap the site's warm-paper
+ * palette for a warm-ink one.
+ */
+[data-bs-theme="dark"] {
+  --accent: #e57368;
+  --accent-soft: #3d211c;
+  --muted: #a39c91;
+  --line: #3a332b;
+  --surface: #221d17;
+  --bs-body-bg: #16120e;
+  --bs-body-color: #e8e1d6;
+  --bs-link-color-rgb: 229, 115, 104;
+  --bs-link-hover-color-rgb: 242, 154, 146;
+}
+
+/* Selected filter buttons use btn-primary; keep them in the site palette. */
+.btn-primary {
+  --bs-btn-bg: var(--accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-bg: #95201a;
+  --bs-btn-hover-border-color: #95201a;
+  --bs-btn-active-bg: #7d1a15;
+  --bs-btn-active-border-color: #7d1a15;
+  --bs-btn-disabled-bg: var(--accent);
+  --bs-btn-disabled-border-color: var(--accent);
+}
+
 h1, h2, h3, h4, h5, h6 {
   font-family: "Playfair Display", Georgia, "Times New Roman", serif;
 }
@@ -46,6 +75,22 @@ h1, h2, h3, h4, h5, h6 {
 .site-nav .nav-link.active {
   color: var(--accent);
 }
+/* Keep the theme toggle centred with the nav links. */
+.site-nav .navbar-nav .nav-item {
+  display: flex;
+  align-items: center;
+}
+.theme-toggle {
+  --bs-btn-color: var(--muted);
+  --bs-btn-border-color: var(--line);
+  --bs-btn-hover-color: var(--accent);
+  --bs-btn-hover-border-color: var(--accent);
+  --bs-btn-hover-bg: transparent;
+  --bs-btn-active-bg: transparent;
+  --bs-btn-active-border-color: var(--accent);
+  --bs-btn-active-color: var(--accent);
+  --bs-btn-border-radius: 2rem;
+}
 
 /*
  * Welcome banner
@@ -61,7 +106,12 @@ h1, h2, h3, h4, h5, h6 {
 .hero img {
   width: 7.5rem;
   height: 7.5rem;
+  /* Transparent GIF blended into the paper background. */
   mix-blend-mode: multiply;
+}
+/* Multiply would sink the GIF into the dark background; show it as-is instead. */
+[data-bs-theme="dark"] .hero img {
+  mix-blend-mode: normal;
 }
 .hero h1 {
   margin-bottom: .25rem;
@@ -70,6 +120,27 @@ h1, h2, h3, h4, h5, h6 {
 .hero p {
   margin: 0;
   color: var(--muted);
+}
+
+/*
+ * Tag and series filters on the welcome screen
+ */
+.tag-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+  margin-bottom: .75rem;
+}
+
+.tag-filter-label {
+  margin-right: .25rem;
+  font-size: .875rem;
+  color: var(--muted);
+}
+
+.tag-filter-btn {
+  border-radius: 1rem;
 }
 
 /*

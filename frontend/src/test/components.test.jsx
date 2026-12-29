@@ -84,7 +84,7 @@ describe('Navbar', () => {
     expect(document.querySelector('.navbar-collapse')).not.toHaveClass('show');
   });
 
-  it('links the brand and the welcome item to /welcome', () => {
+  it('links the brand to /welcome', () => {
     render(
       <MemoryRouter initialEntries={['/welcome']}>
         <Navbar />
@@ -95,7 +95,7 @@ describe('Navbar', () => {
       'href',
       '/welcome',
     );
-    expect(screen.getAllByRole('link', { name: 'Welcome' })).toHaveLength(1);
+    expect(screen.queryByRole('link', { name: 'Welcome' })).toBeNull();
   });
 });
 

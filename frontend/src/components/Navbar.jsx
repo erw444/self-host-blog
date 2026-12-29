@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link } from 'react-router';
+import useTheme from '../useTheme.js';
 
 export default function Navbar() {
   const [expanded, setExpanded] = useState(false);
+  const { theme, toggle } = useTheme();
 
   return (
     <nav className="navbar navbar-expand-sm site-nav sticky-top">
@@ -25,7 +27,15 @@ export default function Navbar() {
         <div className={`collapse navbar-collapse${expanded ? ' show' : ''}`} id="navbarSupportedContent">
           <ul className="navbar-nav ms-auto">
             <li className="nav-item">
-              <NavLink className="nav-link" to="/welcome">Welcome</NavLink>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-secondary theme-toggle"
+                onClick={toggle}
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                <span aria-hidden="true">{theme === 'dark' ? '☀️' : '🌙'}</span>
+              </button>
             </li>
           </ul>
         </div>

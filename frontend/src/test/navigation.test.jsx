@@ -88,6 +88,26 @@ describe('Welcome page', () => {
     expect(await screen.findByText('The ending')).toBeInTheDocument();
   });
 
+  it('filters the list by tag and series', async () => {
+    const user = userEvent.setup();
+    renderAt('/welcome');
+
+    await screen.findByRole('link', { name: 'First post' });
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(2);
+
+    await user.click(screen.getByRole('button', { name: 'intro' }));
+    expect(screen.getByRole('link', { name: 'First post' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Second post' })).not.toBeInTheDocument();
+
+    // Toggling the same filter clears it.
+    await user.click(screen.getByRole('button', { name: 'intro' }));
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(2);
+
+    await user.click(screen.getByRole('button', { name: 'Launch' }));
+    expect(screen.getByRole('link', { name: 'First post' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Second post' })).not.toBeInTheDocument();
+  });
+
   it('reports when the blogs could not be loaded', async () => {
     fetch.mockResolvedValueOnce(new Response('boom', { status: 502 }));
     renderAt('/welcome');

@@ -14,6 +14,23 @@
   --bs-link-hover-color-rgb: 125, 26, 21;
 }
 
+/*
+ * Dark mode. useTheme.js puts data-bs-theme="dark" on <html>, which flips
+ * Bootstrap's own components; these overrides swap the site's warm-paper
+ * palette for a warm-ink one.
+ */
+[data-bs-theme="dark"] {
+  --accent: #e57368;
+  --accent-soft: #3d211c;
+  --muted: #a39c91;
+  --line: #3a332b;
+  --surface: #221d17;
+  --bs-body-bg: #16120e;
+  --bs-body-color: #e8e1d6;
+  --bs-link-color-rgb: 229, 115, 104;
+  --bs-link-hover-color-rgb: 242, 154, 146;
+}
+
 .btn-primary {
   --bs-btn-bg: var(--accent);
   --bs-btn-border-color: var(--accent);
@@ -56,6 +73,22 @@ h1, h2, h3, h4, h5, h6 {
 }
 .site-nav .nav-link.active {
   color: var(--accent);
+}
+/* Keep the theme toggle centred with the nav links. */
+.site-nav .navbar-nav .nav-item {
+  display: flex;
+  align-items: center;
+}
+.theme-toggle {
+  --bs-btn-color: var(--muted);
+  --bs-btn-border-color: var(--line);
+  --bs-btn-hover-color: var(--accent);
+  --bs-btn-hover-border-color: var(--accent);
+  --bs-btn-hover-bg: transparent;
+  --bs-btn-active-bg: transparent;
+  --bs-btn-active-border-color: var(--accent);
+  --bs-btn-active-color: var(--accent);
+  --bs-btn-border-radius: 2rem;
 }
 .admin-badge {
   padding: .1rem .5rem;
@@ -205,6 +238,44 @@ h1, h2, h3, h4, h5, h6 {
 }
 #editor-container .ql-editor {
   min-height: 16rem;
+}
+
+/*
+ * Quill's snow theme hardcodes light colours (the #ccc borders, the #444
+ * toolbar icons and picker labels, the #fff panels). The editor text and
+ * background inherit from the page, so only these need a dark-mode swap.
+ */
+[data-bs-theme="dark"] .ql-toolbar.ql-snow,
+[data-bs-theme="dark"] .ql-container.ql-snow {
+  border-color: var(--line);
+}
+[data-bs-theme="dark"] .ql-snow .ql-stroke {
+  stroke: var(--muted);
+}
+[data-bs-theme="dark"] .ql-snow .ql-fill {
+  fill: var(--muted);
+}
+[data-bs-theme="dark"] .ql-snow .ql-picker {
+  color: var(--bs-body-color);
+}
+[data-bs-theme="dark"] .ql-snow .ql-picker-options {
+  background-color: var(--surface);
+}
+[data-bs-theme="dark"] .ql-snow .ql-tooltip {
+  background-color: var(--surface);
+  border-color: var(--line);
+  color: var(--bs-body-color);
+}
+[data-bs-theme="dark"] .ql-snow .ql-tooltip a.ql-action::after {
+  border-right-color: var(--line);
+}
+[data-bs-theme="dark"] .ql-tooltip.ql-editing input[type="text"] {
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  border: 1px solid var(--line);
+}
+[data-bs-theme="dark"] .ql-editor.ql-blank::before {
+  color: rgba(232, 225, 214, 0.5);
 }
 
 .back-link {
