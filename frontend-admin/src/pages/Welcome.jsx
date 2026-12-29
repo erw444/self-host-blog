@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { deleteBlog, getBlogs } from '../api.js';
 import BlogEntryList from '../components/BlogEntryList.jsx';
 import { useDialog } from '../components/DialogProvider.jsx';
+import { newestFirst } from '../posts.js';
 
 // Distinct values ignoring case, sorted.
 function uniqueIgnoringCase(values) {
@@ -19,23 +20,21 @@ function FilterRow({ label, options, active, onSelect }) {
     `btn btn-sm tag-filter-btn ${selected ? 'btn-primary' : 'btn-outline-secondary'}`;
 
   return (
-    <div className="row tag-filter-row">
-      <div className="col">
-        <span className="tag-filter-label">{label}</span>{' '}
-        <button type="button" className={buttonClass(!active)} onClick={() => onSelect(null)}>
-          All
-        </button>{' '}
-        {options.map((option) => (
-          <button
-            key={option}
-            type="button"
-            className={buttonClass(active === option)}
-            onClick={() => onSelect(active === option ? null : option)}
-          >
-            {option}
-          </button>
-        ))}
-      </div>
+    <div className="tag-filter-row">
+      <span className="tag-filter-label">{label}</span>
+      <button type="button" className={buttonClass(!active)} onClick={() => onSelect(null)}>
+        All
+      </button>
+      {options.map((option) => (
+        <button
+          key={option}
+          type="button"
+          className={buttonClass(active === option)}
+          onClick={() => onSelect(active === option ? null : option)}
+        >
+          {option}
+        </button>
+      ))}
     </div>
   );
 }
@@ -43,16 +42,23 @@ function FilterRow({ label, options, active, onSelect }) {
 export default function Welcome() {
   const showDialog = useDialog();
   const [allEntries, setAllEntries] = useState([]);
+  const [status, setStatus] = useState('loading');
   const [tagFilter, setTagFilter] = useState(null);
   const [seriesFilter, setSeriesFilter] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
-    getBlogs().then((entries) => {
-      if (!cancelled) {
-        setAllEntries(entries || []);
-      }
-    });
+    getBlogs().then(
+      (entries) => {
+        if (!cancelled) {
+          setAllEntries([...(entries || [])].sort(newestFirst));
+          setStatus('loaded');
+        }
+      },
+      () => {
+        if (!cancelled) setStatus('failed');
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -87,10 +93,18 @@ export default function Welcome() {
     });
 
   return (
-    <div className="container">
+    <main className="container page py-4">
+      <h1 className="page-title">Posts</h1>
       <FilterRow label="Filter by tag:" options={tags} active={activeTag} onSelect={setTagFilter} />
       <FilterRow label="Filter by series:" options={series} active={activeSeries} onSelect={setSeriesFilter} />
-      <BlogEntryList entries={entries} onDelete={confirmDelete} />
-    </div>
+      {status === 'loading' && <p className="status-note">Loading…</p>}
+      {status === 'failed' && <p className="status-note">Blogs could not be loaded.</p>}
+      {status === 'loaded' && entries.length === 0 && (
+        <p className="status-note">{allEntries.length ? 'No posts match these filters.' : 'No posts yet.'}</p>
+      )}
+      <div className="mt-4">
+        <BlogEntryList entries={entries} onDelete={confirmDelete} />
+      </div>
+    </main>
   );
 }

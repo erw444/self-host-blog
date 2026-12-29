@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitForElementToBeRemoved } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App.jsx';
 import BlogSummary from '../components/BlogSummary.jsx';
@@ -35,6 +35,18 @@ describe('BlogSummary', () => {
     expect(screen.getByText('web')).toBeInTheDocument();
     // The body is rich text (HTML), rendered as markup.
     expect(screen.getByText('body')).toBeInTheDocument();
+  });
+
+  it('shows when the post was created', () => {
+    render(
+      <MemoryRouter>
+        <BlogSummary entry={{ id: 1, title: 'Dated post', created_at: '2026-06-15T12:00:00Z' }} />
+      </MemoryRouter>,
+    );
+
+    const time = document.querySelector('time');
+    expect(time).toHaveAttribute('datetime', '2026-06-15T12:00:00Z');
+    expect(time).toHaveTextContent('2026');
   });
 
   it('omits the meta line when there is no series and no tags', () => {
@@ -79,7 +91,7 @@ describe('Navbar', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('link', { name: 'Navbar' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: "Ethan's Blog" })).toHaveAttribute(
       'href',
       '/welcome',
     );
@@ -88,6 +100,14 @@ describe('Navbar', () => {
 });
 
 describe('App routing', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json([])));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('redirects an unknown route to the welcome page', () => {
     window.location.hash = '#/somewhere/unknown';
     render(<App />);
@@ -95,12 +115,12 @@ describe('App routing', () => {
     expect(window.location.hash).toBe('#/welcome');
   });
 
-  it('renders the welcome page for the #/welcome hash route', () => {
+  it('renders the welcome page for the #/welcome hash route', async () => {
     window.location.hash = '#/welcome';
     render(<App />);
 
-    // The navbar is always rendered; the entry list is currently empty, so
-    // there is nothing else to assert beyond the app not crashing.
-    expect(screen.getByRole('link', { name: 'Navbar' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: "Ethan's Blog" })).toBeInTheDocument();
+    await waitForElementToBeRemoved(() => screen.queryByText('Loading…'));
+    expect(screen.getByText('No posts yet.')).toBeInTheDocument();
   });
 });

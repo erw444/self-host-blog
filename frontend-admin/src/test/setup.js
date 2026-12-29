@@ -20,11 +20,3 @@ if (typeof HTMLDialogElement !== 'undefined') {
     };
   }
 }
-
-// Tentomon drifts around on requestAnimationFrame; jsdom only provides it
-// with the pretendToBeVisual option, which may be off here.
-if (typeof window.requestAnimationFrame !== 'function') {
-  window.requestAnimationFrame = (callback) =>
-    setTimeout(() => callback(Date.now()), 16);
-  window.cancelAnimationFrame = (handle) => clearTimeout(handle);
-}

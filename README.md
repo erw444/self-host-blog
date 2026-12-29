@@ -32,7 +32,7 @@ npm install
 npm run dev                               # http://localhost:5173, reloads on save
 ```
 
-The admin dev server sends `/blog` to the running `frontend-admin` container (port 8081), so **edits and deletes change the real data**. Set `BACKEND_URL` to use another backend.
+The dev servers send `/blog` to the running container of the same UI (port 8080 or 8081), so **edits and deletes in the admin UI change the real data**. Set `BACKEND_URL` to use another backend.
 
 ## Exposing the site
 

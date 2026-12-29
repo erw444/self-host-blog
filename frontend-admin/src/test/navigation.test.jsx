@@ -71,12 +71,20 @@ describe('Welcome page', () => {
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(2);
   });
 
+  it('reports when the list could not be loaded', async () => {
+    api.getBlogs.mockRejectedValueOnce(new Error('boom'));
+    render(<App />);
+
+    expect(await screen.findByText('Blogs could not be loaded.')).toBeInTheDocument();
+  });
+
   it('deletes a blog after confirming, and warns when the API fails', async () => {
     const user = userEvent.setup();
     api.deleteBlog.mockResolvedValueOnce({ ok: true });
     render(<App />);
 
     await screen.findByRole('link', { name: 'First post' });
+    // Posts are listed newest first, so the first Delete belongs to the second post.
     await user.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
 
     // The confirmation dialog appears; confirm the delete.
@@ -85,10 +93,10 @@ describe('Welcome page', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
 
     await waitFor(() => {
-      expect(api.deleteBlog).toHaveBeenCalledWith(1);
+      expect(api.deleteBlog).toHaveBeenCalledWith(2);
     });
     await waitFor(() => {
-      expect(screen.queryByRole('link', { name: 'First post' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Second post' })).not.toBeInTheDocument();
     });
 
     // A failed delete shows an alert dialog instead.

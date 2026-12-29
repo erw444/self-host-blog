@@ -24,33 +24,6 @@ func healthHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func corsMiddleware(next http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-		if r.Method == http.MethodOptions {
-			w.WriteHeader(http.StatusOK)
-			return
-		}
-		next(w, r)
-	}
-}
-
-func methodMiddleware(next http.HandlerFunc, methods ...string) http.HandlerFunc {
-	allowed := make(map[string]struct{}, len(methods))
-	for _, m := range methods {
-		allowed[m] = struct{}{}
-	}
-	return func(w http.ResponseWriter, r *http.Request) {
-		if _, ok := allowed[r.Method]; !ok {
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-			return
-		}
-		next(w, r)
-	}
-}
-
 func initDB() error {
 	schema := `
 	CREATE TABLE IF NOT EXISTS data (
@@ -101,10 +74,15 @@ func main() {
 		log.Fatal("failed to initialize schema: ", err)
 	}
 
-	http.HandleFunc("/hello", corsMiddleware(methodMiddleware(http.HandlerFunc(helloHandler), http.MethodGet)))
-	http.HandleFunc("/health", corsMiddleware(methodMiddleware(http.HandlerFunc(healthHandler), http.MethodGet)))
-	http.HandleFunc("/blog", corsMiddleware(methodMiddleware(http.HandlerFunc(BlogHandler), http.MethodGet, http.MethodPost, http.MethodPut)))
-	http.HandleFunc("/blog/", corsMiddleware(methodMiddleware(http.HandlerFunc(blogByIDHandler), http.MethodPut, http.MethodDelete)))
+	// No CORS headers: browsers reach the API through the frontends' same-origin proxies.
+	http.HandleFunc("GET /hello", helloHandler)
+	http.HandleFunc("GET /health", healthHandler)
+	http.HandleFunc("GET /blog", getBlogs)
+	http.HandleFunc("POST /blog", createBlog)
+	// The admin UI creates with PUT /blog.
+	http.HandleFunc("PUT /blog", createBlog)
+	http.HandleFunc("PUT /blog/{id}", updateBlog)
+	http.HandleFunc("DELETE /blog/{id}", deleteBlog)
 	log.Println("Listening on :8000...")
 	http.ListenAndServe(":8000", nil)
 }

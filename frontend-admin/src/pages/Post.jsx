@@ -30,26 +30,27 @@ export default function Post() {
 
   if (status === 'loading') {
     return (
-      <div className="container">
-        <p>Loading…</p>
-      </div>
+      <main className="container page">
+        <p className="status-note">Loading…</p>
+      </main>
     );
   }
 
   if (status !== 'found') {
     return (
-      <div className="container">
-        <p>
+      <main className="container page">
+        <p className="status-note">
           {status === 'failed' ? 'Blogs could not be loaded.' : 'Blog post not found.'}{' '}
           <Link to="/welcome">Back to the welcome page</Link>.
         </p>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="container">
+    <main className="container page py-4">
+      <Link className="back-link" to="/welcome">← All posts</Link>
       <BlogSummary entry={entry} />
-    </div>
+    </main>
   );
 }

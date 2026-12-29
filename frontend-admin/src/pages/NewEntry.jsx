@@ -82,62 +82,51 @@ export default function NewEntry({ editId }) {
   };
 
   return (
-    <main role="main" className="container">
-      <div id="form-container" className="container">
+    <main className="container page py-4">
+      <h1 className="page-title">{editId ? 'Edit post' : 'New post'}</h1>
+      <div id="form-container" className="editor-card">
         <form onSubmit={submit}>
-          <div className="row">
-            <div className="col-8">
-              <div className="mb-3">
-                <label htmlFor="title">Title:</label>
-                <input
-                  className="form-control"
-                  id="title"
-                  name="title"
-                  type="text"
-                  value={model.blogTitle ?? ''}
-                  onChange={(event) => updateModel({ blogTitle: event.target.value })}
-                />
-              </div>
-            </div>
+          <div className="mb-3">
+            <label htmlFor="title">Title:</label>
+            <input
+              className="form-control"
+              id="title"
+              name="title"
+              type="text"
+              value={model.blogTitle ?? ''}
+              onChange={(event) => updateModel({ blogTitle: event.target.value })}
+            />
           </div>
-          <div className="row">
-            <div className="col-8">
-              <div className="mb-3">
-                <label htmlFor="series">
-                  Series: <small className="form-text text-muted">(pick an existing series or type a new one)</small>
-                </label>
-                <input
-                  className="form-control"
-                  id="series"
-                  name="series"
-                  type="text"
-                  list="series-options"
-                  placeholder="Select or type a series..."
-                  value={model.blogSeries ?? ''}
-                  onChange={(event) => updateModel({ blogSeries: event.target.value })}
-                />
-                <datalist id="series-options">
-                  {seriesOptions.map((series) => <option key={series} value={series} />)}
-                </datalist>
-              </div>
-            </div>
+          <div className="mb-3">
+            <label htmlFor="series">
+              Series: <small className="form-text text-muted">(pick an existing series or type a new one)</small>
+            </label>
+            <input
+              className="form-control"
+              id="series"
+              name="series"
+              type="text"
+              list="series-options"
+              placeholder="Select or type a series..."
+              value={model.blogSeries ?? ''}
+              onChange={(event) => updateModel({ blogSeries: event.target.value })}
+            />
+            <datalist id="series-options">
+              {seriesOptions.map((series) => <option key={series} value={series} />)}
+            </datalist>
           </div>
           <div className="mb-3">
             <label>Body:</label>
             <RichTextEditor ref={editorRef} onChange={(blogBody) => updateModel({ blogBody })} />
           </div>
-          <div className="row">
-            <div className="col-8">
-              <TagPicker
-                // Remounting closes the dropdown after a post.
-                key={postedCount}
-                allTags={allTags}
-                selected={model.blogTags || []}
-                onChange={(blogTags) => updateModel({ blogTags })}
-              />
-            </div>
-          </div>
-          <div className="row">
+          <TagPicker
+            // Remounting closes the dropdown after a post.
+            key={postedCount}
+            allTags={allTags}
+            selected={model.blogTags || []}
+            onChange={(blogTags) => updateModel({ blogTags })}
+          />
+          <div className="d-grid">
             <button className="btn btn-primary" type="submit">{editId ? 'Update Blog' : 'Add Blog'}</button>
           </div>
         </form>
