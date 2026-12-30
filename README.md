@@ -51,6 +51,31 @@ Once the Authelia session expires, nginx redirects API calls to the login page. 
 
 The database is stored in the `self-host_website_db_data` volume, the one used when the blog was part of `self-host`. Set `BLOG_DB_VOLUME` (environment or `.env`) to use a different volume.
 
+## Backing up to a USB stick
+
+[scripts/backup-to-usb.sh](./scripts/backup-to-usb.sh) saves the whole blog (posts, tags, series and images) to `blog-backups/` on a mounted USB stick. The blog can keep running. Each run adds a dated file; delete old ones as you see fit.
+
+
+```bash
+sudo mkdir -p /mnt/usb
+sudo mount -o uid=$(id -u),gid=$(id -g) /dev/sda1 /mnt/usb
+scripts/backup-to-usb.sh /mnt/usb
+sudo umount /mnt/usb                      # before unplugging
+```
+
+To back up every night at 3 AM, keep the stick mounted (for example with an `/etc/fstab` entry) and add this to `crontab -e`:
+
+```
+0 3 * * * /home/<user>/self-host-blog/scripts/backup-to-usb.sh /mnt/usb
+```
+
+To restore a backup, with the blog running (this **replaces** the current posts):
+
+```bash
+docker exec -i website-db pg_restore --username=website --dbname=blogdb \
+  --clean --if-exists --single-transaction < /mnt/usb/blog-backups/blog-YYYYMMDD-HHMMSS.dump
+```
+
 ## Moving from the self-host repo
 
 On a machine still running the blog from `self-host`, remove the old containers once; the names and ports would otherwise conflict. The database volume is kept.
