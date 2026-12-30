@@ -11,7 +11,6 @@ import quoteIcon from 'bootstrap-icons/icons/quote.svg?raw';
 import boldIcon from 'bootstrap-icons/icons/type-bold.svg?raw';
 import italicIcon from 'bootstrap-icons/icons/type-italic.svg?raw';
 import { useImperativeHandle, useRef } from 'react';
-import { toEditorHtml } from '../quillHtml.js';
 
 const IMAGE_TYPES = ['image/png', 'image/jpeg'];
 
@@ -145,10 +144,25 @@ function isEmptyHtml(html) {
   return text === '' && !/<(img|hr)/i.test(html);
 }
 
+// Reverses toStoredHtml: Tiptap would read the <br> of a blank line as an extra
+// line break. The oldest posts are plain text, one paragraph per line.
+function toEditorContent(body) {
+  if (/^\s*</.test(body)) {
+    return body.replaceAll('<p><br></p>', '<p></p>');
+  }
+  return {
+    type: 'doc',
+    content: body.split('\n').map((line) => ({
+      type: 'paragraph',
+      content: line ? [{ type: 'text', text: line }] : [],
+    })),
+  };
+}
+
 /** Replaces the editor's content with a stored blog body. */
 export function setEditorBody(editor, body) {
   // Loading a post is not something to undo.
-  editor.chain().setMeta('addToHistory', false).setContent(toEditorHtml(body)).run();
+  editor.chain().setMeta('addToHistory', false).setContent(toEditorContent(body)).run();
 }
 
 /** `ref` receives the Tiptap editor; `onChange` receives the body as HTML. */

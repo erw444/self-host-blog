@@ -139,7 +139,20 @@ describe('NewEntry (edit)', () => {
     expect(screen.getByText('Blog has been updated.')).toBeInTheDocument();
   });
 
-  it('keeps blank lines and embedded images of a post written with Quill', async () => {
+  it('loads a plain-text post as one paragraph per line', async () => {
+    const user = userEvent.setup();
+    api.updateBlog.mockResolvedValue({ ok: true });
+    api.getBlogs.mockResolvedValue([{ id: 4, title: 'Plain post', body: 'first\n\nx < y' }]);
+    renderNewEntry(4);
+
+    await screen.findByDisplayValue('Plain post');
+    await user.click(screen.getByRole('button', { name: 'Update Blog' }));
+
+    await waitFor(() => expect(api.updateBlog).toHaveBeenCalled());
+    expect(api.updateBlog.mock.calls[0][1].blogBody).toBe('<p>first</p><p><br></p><p>x &lt; y</p>');
+  });
+
+  it('keeps blank lines and embedded images of a saved post', async () => {
     const user = userEvent.setup();
     api.updateBlog.mockResolvedValue({ ok: true });
     const image = '<img src="data:image/png;base64,iVBORw0KGgo=">';

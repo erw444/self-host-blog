@@ -223,8 +223,7 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--muted);
   border-left: 4px solid var(--accent);
 }
-.blog-post-body pre,
-.blog-post-body .ql-code-block-container {
+.blog-post-body pre {
   padding: 1rem 1.25rem;
   margin: 1.5rem 0;
   overflow-x: auto;
@@ -233,9 +232,6 @@ h1, h2, h3, h4, h5, h6 {
   color: #f1ede6;
   background: #2b2824;
   border-radius: .5rem;
-}
-.blog-post-body .ql-code-block {
-  white-space: pre;
 }
 .blog-post-body li > p,
 .blog-post-body blockquote > :last-child {
@@ -259,58 +255,3 @@ h1, h2, h3, h4, h5, h6 {
   text-align: center;
   color: var(--muted);
 }
-
-/*
- * Posts written with the previous editor (Quill), until they are next saved.
- * Quill didn't nest lists: every item is an <li> of one <ol>, marked with
- * data-list="bullet" or "ordered" and, when nested, a ql-indent-1…8 class.
- * We have to draw the bullets, indents and per-level numbering ourselves.
- * Rule order matters below.
- */
-.blog-post-body ol:has(> li[data-list]) {
-  counter-reset: list-0 list-1 list-2 list-3 list-4 list-5 list-6 list-7 list-8;
-}
-.blog-post-body li[data-list] {
-  counter-set: list-1 list-2 list-3 list-4 list-5 list-6 list-7 list-8;
-}
-.blog-post-body li[data-list="bullet"] {
-  list-style-type: disc;
-}
-.blog-post-body li[data-list="ordered"] {
-  position: relative;
-  list-style-type: none;
-  counter-increment: list-0;
-}
-.blog-post-body li[data-list="ordered"]::before {
-  position: absolute;
-  right: 100%;
-  margin-right: .5em;
-  content: counter(list-0) ".";
-}
-
-.blog-post-body li.ql-indent-1 { margin-left: 1.5em; counter-set: list-2 list-3 list-4 list-5 list-6 list-7 list-8; }
-.blog-post-body li.ql-indent-2 { margin-left: 3em; counter-set: list-3 list-4 list-5 list-6 list-7 list-8; }
-.blog-post-body li.ql-indent-3 { margin-left: 4.5em; counter-set: list-4 list-5 list-6 list-7 list-8; }
-.blog-post-body li.ql-indent-4 { margin-left: 6em; counter-set: list-5 list-6 list-7 list-8; }
-.blog-post-body li.ql-indent-5 { margin-left: 7.5em; counter-set: list-6 list-7 list-8; }
-.blog-post-body li.ql-indent-6 { margin-left: 9em; counter-set: list-7 list-8; }
-.blog-post-body li.ql-indent-7 { margin-left: 10.5em; counter-set: list-8; }
-.blog-post-body li.ql-indent-8 { margin-left: 12em; counter-set: none; }
-
-.blog-post-body li[data-list="ordered"].ql-indent-1 { counter-increment: list-1; }
-.blog-post-body li[data-list="ordered"].ql-indent-2 { counter-increment: list-2; }
-.blog-post-body li[data-list="ordered"].ql-indent-3 { counter-increment: list-3; }
-.blog-post-body li[data-list="ordered"].ql-indent-4 { counter-increment: list-4; }
-.blog-post-body li[data-list="ordered"].ql-indent-5 { counter-increment: list-5; }
-.blog-post-body li[data-list="ordered"].ql-indent-6 { counter-increment: list-6; }
-.blog-post-body li[data-list="ordered"].ql-indent-7 { counter-increment: list-7; }
-.blog-post-body li[data-list="ordered"].ql-indent-8 { counter-increment: list-8; }
-
-.blog-post-body li[data-list="ordered"].ql-indent-1::before { content: counter(list-1, lower-alpha) "."; }
-.blog-post-body li[data-list="ordered"].ql-indent-2::before { content: counter(list-2, lower-roman) "."; }
-.blog-post-body li[data-list="ordered"].ql-indent-3::before { content: counter(list-3) "."; }
-.blog-post-body li[data-list="ordered"].ql-indent-4::before { content: counter(list-4, lower-alpha) "."; }
-.blog-post-body li[data-list="ordered"].ql-indent-5::before { content: counter(list-5, lower-roman) "."; }
-.blog-post-body li[data-list="ordered"].ql-indent-6::before { content: counter(list-6) "."; }
-.blog-post-body li[data-list="ordered"].ql-indent-7::before { content: counter(list-7, lower-alpha) "."; }
-.blog-post-body li[data-list="ordered"].ql-indent-8::before { content: counter(list-8, lower-roman) "."; }
