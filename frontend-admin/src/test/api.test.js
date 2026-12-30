@@ -42,6 +42,18 @@ describe('getBlogs', () => {
   });
 });
 
+describe('expired login', () => {
+  it('does not follow the login redirect, and flags the error', async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 0, type: 'opaqueredirect' });
+
+    await expect(api.createBlog({})).rejects.toMatchObject({ sessionExpired: true });
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/blog',
+      expect.objectContaining({ redirect: 'manual' }),
+    );
+  });
+});
+
 describe('createBlog', () => {
   it('PUTs the new blog as JSON', async () => {
     jsonResponse(200, {});

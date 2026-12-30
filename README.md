@@ -45,6 +45,8 @@ nginx/add-site.sh --auth --tls blogadmin.erw444.com 8081
 
 Never publish the backend (port 8000).
 
+Once the Authelia session expires, nginx redirects API calls to the login page. The admin UI then asks you to log in again in a new tab, so the draft is not lost. The session timeouts are set under `session.cookies` in the `self-host` repo's `authelia/authelia/configuration.yml`.
+
 ## Database
 
 The database is stored in the `self-host_website_db_data` volume, the one used when the blog was part of `self-host`. Set `BLOG_DB_VOLUME` (environment or `.env`) to use a different volume.

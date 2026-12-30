@@ -115,6 +115,20 @@ describe('NewEntry (create)', () => {
     expect(await screen.findByText('Blog was not posted.')).toBeInTheDocument();
   });
 
+  it('asks to log in again, keeping the draft, when the login has expired', async () => {
+    const user = userEvent.setup();
+    api.createBlog.mockRejectedValue(Object.assign(new Error('redirected'), { sessionExpired: true }));
+    renderNewEntry();
+
+    await screen.findByPlaceholderText('Add a new tag...');
+    await user.type(screen.getByLabelText(/Title:/i), 'Slow post');
+    await user.click(screen.getByRole('button', { name: 'Add Blog' }));
+
+    const link = await screen.findByRole('link', { name: 'Log in again' });
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(screen.getByLabelText(/Title:/i)).toHaveValue('Slow post');
+  });
+
   it('reports when existing blogs could not be loaded', async () => {
     api.getBlogs.mockRejectedValue(new Error('boom'));
     renderNewEntry();

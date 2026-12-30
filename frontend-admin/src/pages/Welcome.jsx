@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { deleteBlog, getBlogs } from '../api.js';
 import BlogEntryList from '../components/BlogEntryList.jsx';
 import { useDialog } from '../components/DialogProvider.jsx';
+import { failureContent } from '../components/failureContent.jsx';
 import { newestFirst } from '../posts.js';
 
 // Distinct values ignoring case, sorted.
@@ -79,7 +80,7 @@ export default function Welcome() {
   const remove = (id) =>
     deleteBlog(id).then(
       () => setAllEntries((current) => current.filter((entry) => entry.id !== id)),
-      () => showDialog('Blog could not be deleted.'),
+      (error) => showDialog({ content: failureContent('Blog could not be deleted.', error) }),
     );
 
   const confirmDelete = (id) =>

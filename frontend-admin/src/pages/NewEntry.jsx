@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { createBlog, getBlogs, updateBlog } from '../api.js';
 import { useDialog } from '../components/DialogProvider.jsx';
+import { failureContent } from '../components/failureContent.jsx';
 import RichTextEditor, { setEditorBody } from '../components/RichTextEditor.jsx';
 import TagPicker from '../components/TagPicker.jsx';
 
@@ -46,9 +47,9 @@ export default function NewEntry({ editId }) {
         });
         setEditorBody(editorRef.current, entry.body || '');
       },
-      () => {
+      (error) => {
         if (!cancelled) {
-          showDialog('Existing blogs could not be loaded.');
+          showDialog({ content: failureContent('Existing blogs could not be loaded.', error) });
         }
       },
     );
@@ -77,7 +78,10 @@ export default function NewEntry({ editId }) {
           showDialog('Blog has been posted.');
         }
       },
-      () => showDialog(editId ? 'Blog was not updated.' : 'Blog was not posted.'),
+      (error) => {
+        const message = editId ? 'Blog was not updated.' : 'Blog was not posted.';
+        showDialog({ content: failureContent(message, error) });
+      },
     );
   };
 

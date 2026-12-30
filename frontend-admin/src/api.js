@@ -3,7 +3,15 @@ async function request(method, url, body) {
     method,
     headers: body && { 'Content-Type': 'application/json' },
     body: body && JSON.stringify(body),
+    // Once the Authelia session expires, nginx redirects to the login site.
+    // Following that cross-origin only produces a misleading CORS error.
+    redirect: 'manual',
   });
+  if (response.type === 'opaqueredirect') {
+    throw Object.assign(new Error(`${method} ${url} was redirected to the login page`), {
+      sessionExpired: true,
+    });
+  }
   if (!response.ok) {
     throw new Error(`${method} ${url} failed with status ${response.status}`);
   }
