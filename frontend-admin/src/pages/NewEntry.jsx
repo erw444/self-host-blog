@@ -74,7 +74,7 @@ export default function NewEntry({ editId }) {
         } else {
           setModel({});
           setPostedCount((count) => count + 1);
-          editorRef.current?.setContents([{ insert: '\n' }]);
+          editorRef.current?.commands.clearContent();
           showDialog('Blog has been posted.');
         }
       },

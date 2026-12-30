@@ -14,35 +14,6 @@ vi.mock('../api.js', () => ({
   deleteBlog: vi.fn(),
 }));
 
-// Quill does not run under jsdom; stand in with a minimal fake that records
-// what the editor does to its DOM and fires text-change like the real thing.
-vi.mock('quill', () => {
-  class FakeQuill {
-    constructor(container) {
-      this.container = container;
-      this.root = container;
-      this.handlers = {};
-      container.innerHTML = '<p><br></p>';
-    }
-    on(event, handler) {
-      this.handlers[event] = handler;
-    }
-    setText(text) {
-      this.container.innerHTML = text ? `<p>${text}</p>` : '<p><br></p>';
-      this.handlers['text-change']?.();
-    }
-    setContents(contents) {
-      this.container.innerHTML = contents.map((op) => op.insert ?? '').join('');
-      this.handlers['text-change']?.();
-    }
-    get clipboard() {
-      // Quill 2's convert() takes a { html, text } object, not a string.
-      return { convert: ({ html }) => [{ insert: html }] };
-    }
-  }
-  return { default: FakeQuill };
-});
-
 const ENTRIES = [
   {
     id: 1,
@@ -155,13 +126,34 @@ describe('NewEntry (edit)', () => {
     await waitFor(() => {
       expect(api.updateBlog).toHaveBeenCalledWith(
         1,
-        expect.objectContaining({ blogTitle: 'Renamed post', blogSeries: 'Launch' }),
+        expect.objectContaining({
+          blogTitle: 'Renamed post',
+          blogSeries: 'Launch',
+          blogBody: '<p>Hello <strong>world</strong></p>',
+        }),
       );
     });
 
     // After an update the admin lands back on the welcome page.
     expect(await screen.findByText('WELCOME PAGE')).toBeInTheDocument();
     expect(screen.getByText('Blog has been updated.')).toBeInTheDocument();
+  });
+
+  it('keeps blank lines and embedded images of a post written with Quill', async () => {
+    const user = userEvent.setup();
+    api.updateBlog.mockResolvedValue({ ok: true });
+    const image = '<img src="data:image/png;base64,iVBORw0KGgo=">';
+    api.getBlogs.mockResolvedValue([
+      { id: 3, title: 'Old post', body: `<p>One</p><p><br></p><p>${image}</p><p><br></p>` },
+    ]);
+    renderNewEntry(3);
+
+    await screen.findByDisplayValue('Old post');
+    await user.click(screen.getByRole('button', { name: 'Update Blog' }));
+
+    await waitFor(() => expect(api.updateBlog).toHaveBeenCalled());
+    // The trailing blank line is dropped.
+    expect(api.updateBlog.mock.calls[0][1].blogBody).toBe(`<p>One</p><p><br></p><p>${image}</p>`);
   });
 
   it('sends the user home when the edited entry does not exist', async () => {

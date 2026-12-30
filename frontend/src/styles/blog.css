@@ -237,6 +237,17 @@ h1, h2, h3, h4, h5, h6 {
 .blog-post-body .ql-code-block {
   white-space: pre;
 }
+.blog-post-body li > p,
+.blog-post-body blockquote > :last-child {
+  margin-bottom: 0;
+}
+/* Nested numbered lists count 1, a, i. */
+.blog-post-body :is(ul, ol) ol {
+  list-style-type: lower-alpha;
+}
+.blog-post-body :is(ul, ol) :is(ul, ol) ol {
+  list-style-type: lower-roman;
+}
 
 .back-link {
   display: inline-block;
@@ -250,12 +261,13 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /*
- * Quill 2 doesn't nest lists: every item is an <li> of one <ol>, marked with
+ * Posts written with the previous editor (Quill), until they are next saved.
+ * Quill didn't nest lists: every item is an <li> of one <ol>, marked with
  * data-list="bullet" or "ordered" and, when nested, a ql-indent-1…8 class.
- * Outside the editor we have to draw the bullets, indents and per-level
- * numbering ourselves. Rule order matters below.
+ * We have to draw the bullets, indents and per-level numbering ourselves.
+ * Rule order matters below.
  */
-.blog-post-body ol {
+.blog-post-body ol:has(> li[data-list]) {
   counter-reset: list-0 list-1 list-2 list-3 list-4 list-5 list-6 list-7 list-8;
 }
 .blog-post-body li[data-list] {

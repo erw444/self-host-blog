@@ -226,6 +226,17 @@ h1, h2, h3, h4, h5, h6 {
 .blog-post-body .ql-code-block {
   white-space: pre;
 }
+.blog-post-body li > p,
+.blog-post-body blockquote > :last-child {
+  margin-bottom: 0;
+}
+/* Nested numbered lists count 1, a, i. */
+.blog-post-body :is(ul, ol) ol {
+  list-style-type: lower-alpha;
+}
+.blog-post-body :is(ul, ol) :is(ul, ol) ol {
+  list-style-type: lower-roman;
+}
 
 /*
  * New / edit form
@@ -233,49 +244,80 @@ h1, h2, h3, h4, h5, h6 {
 .editor-card .form-control {
   background-color: var(--surface);
 }
-#editor-container {
-  font-size: 1rem;
+.editor {
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
 }
-#editor-container .ql-editor {
+.editor:focus-within {
+  border-color: var(--accent);
+}
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  padding: .375rem .5rem;
+  background: var(--bs-body-bg);
+  border-bottom: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius) var(--bs-border-radius) 0 0;
+}
+.editor-toolbar-group {
+  display: flex;
+  gap: .125rem;
+}
+.editor-toolbar-group + .editor-toolbar-group {
+  padding-left: .25rem;
+  border-left: 1px solid var(--bs-border-color);
+}
+/* No dividers on phones, so the buttons fit on one row. */
+@media (max-width: 420px) {
+  .editor-toolbar-group + .editor-toolbar-group {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+.editor-tool {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: .5rem;
+  transition: color .15s, background-color .15s;
+}
+.editor-tool:hover {
+  color: var(--bs-body-color);
+  background: var(--accent-soft);
+}
+.editor-tool.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.editor-tool:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.editor-tool svg {
+  display: block;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.editor .tiptap {
   min-height: 16rem;
+  padding: .75rem 1rem;
+  outline: none;
 }
-
-/*
- * Quill's snow theme hardcodes light colours (the #ccc borders, the #444
- * toolbar icons and picker labels, the #fff panels). The editor text and
- * background inherit from the page, so only these need a dark-mode swap.
- */
-[data-bs-theme="dark"] .ql-toolbar.ql-snow,
-[data-bs-theme="dark"] .ql-container.ql-snow {
-  border-color: var(--line);
+.editor .tiptap p.is-editor-empty:first-child::before {
+  float: left;
+  height: 0;
+  color: var(--muted);
+  pointer-events: none;
+  content: attr(data-placeholder);
 }
-[data-bs-theme="dark"] .ql-snow .ql-stroke {
-  stroke: var(--muted);
-}
-[data-bs-theme="dark"] .ql-snow .ql-fill {
-  fill: var(--muted);
-}
-[data-bs-theme="dark"] .ql-snow .ql-picker {
-  color: var(--bs-body-color);
-}
-[data-bs-theme="dark"] .ql-snow .ql-picker-options {
-  background-color: var(--surface);
-}
-[data-bs-theme="dark"] .ql-snow .ql-tooltip {
-  background-color: var(--surface);
-  border-color: var(--line);
-  color: var(--bs-body-color);
-}
-[data-bs-theme="dark"] .ql-snow .ql-tooltip a.ql-action::after {
-  border-right-color: var(--line);
-}
-[data-bs-theme="dark"] .ql-tooltip.ql-editing input[type="text"] {
-  background-color: var(--bs-body-bg);
-  color: var(--bs-body-color);
-  border: 1px solid var(--line);
-}
-[data-bs-theme="dark"] .ql-editor.ql-blank::before {
-  color: rgba(232, 225, 214, 0.5);
+.editor .tiptap img.ProseMirror-selectednode {
+  outline: 3px solid var(--accent);
 }
 
 .back-link {
@@ -290,12 +332,13 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /*
- * Quill 2 doesn't nest lists: every item is an <li> of one <ol>, marked with
+ * Posts written with the previous editor (Quill), until they are next saved.
+ * Quill didn't nest lists: every item is an <li> of one <ol>, marked with
  * data-list="bullet" or "ordered" and, when nested, a ql-indent-1…8 class.
- * Outside the editor we have to draw the bullets, indents and per-level
- * numbering ourselves. Rule order matters below. (The editor draws its own.)
+ * We have to draw the bullets, indents and per-level numbering ourselves.
+ * Rule order matters below.
  */
-.blog-post-body ol {
+.blog-post-body ol:has(> li[data-list]) {
   counter-reset: list-0 list-1 list-2 list-3 list-4 list-5 list-6 list-7 list-8;
 }
 .blog-post-body li[data-list] {
