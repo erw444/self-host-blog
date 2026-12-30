@@ -1,9 +1,10 @@
 import Quill from 'quill';
 import { useEffect, useRef } from 'react';
 
-// Quill 2 saves bullet lists as <ol><li data-list="bullet">…</li></ol>. The
-// display styles in styles/blog.css turn those back into bullets wherever posts
-// are rendered without Quill.
+// Quill 2 saves every list as a flat <ol>, using data-list for the type and
+// ql-indent-N for nesting. The display styles in styles/blog.css (here and in
+// the public frontend) recreate the lists wherever posts are rendered without
+// Quill.
 const TOOLBAR = [
   ['bold', 'italic'],
   ['link', 'blockquote', 'code-block', 'image'],
